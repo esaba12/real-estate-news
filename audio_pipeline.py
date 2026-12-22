@@ -41,6 +41,14 @@ def run_consolidated_pipeline():
     gen_audio(script, out_path=audio_path)  # generate audio
     print(f"✅ Saved audio to {audio_path}")
 
+def run_safely():
+    """Run the pipeline for the scheduler: log a failure instead of ending the loop."""
+    try:
+        run_consolidated_pipeline()
+    except Exception as exc:  # network blip, API error, quota: try again next week
+        print(f"Run failed: {exc!r}")
+
+
 # allows pipeline to run on a schedule
 def schedule_weekly(day: str = "monday", time_str: str = "09:00"):
     """
@@ -48,7 +56,9 @@ def schedule_weekly(day: str = "monday", time_str: str = "09:00"):
     Usage: schedule_weekly('monday', '09:00')
     """
     # Dynamically get schedule.every().<day>()
-    job = getattr(schedule.every(), day).at(time_str).do(run_consolidated_pipeline)
+    if day not in ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"):
+        raise SystemExit(f"Unknown day {day!r}; use monday..sunday")
+    getattr(schedule.every(), day).at(time_str).do(run_safely)
     print(f"Scheduled weekly run: every {day.capitalize()} at {time_str}")
     while True:
         schedule.run_pending()
