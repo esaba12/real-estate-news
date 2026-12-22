@@ -7,8 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()  #for api keys
 
-# Look at past week
-cutoff = dt.datetime.utcnow() - dt.timedelta(days=7)
+LOOKBACK_DAYS = 7
 
 # RSS feeds for LA & national commercial real estate
 # CHANGE THESE LINKS TO CHANGE DEMOGRAPHIC
@@ -36,18 +35,28 @@ def get_weekly_articles():
          "published": ISO8601 timestamp
        }, ...]
     """
+    # Computed per call: in --schedule mode the process stays up for weeks, so a
+    # module-level cutoff would freeze at start-up and widen the window every run.
+    cutoff = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(days=LOOKBACK_DAYS)
     articles = []
     for url in RSS_FEEDS:
         feed = feedparser.parse(url)
         for entry in feed.entries:
+            # Some entries have no parseable date; skip them instead of crashing the run.
+            if not getattr(entry, "published_parsed", None):
+                continue
             published = dt.datetime(*entry.published_parsed[:6])
             if published >= cutoff:
                 title_lower = entry.title.lower()
                 if any(kw in title_lower for kw in DEAL_KEYWORDS):
                     continue
                 art = Article(entry.link)
-                art.download()
-                art.parse()
+                try:
+                    art.download()
+                    art.parse()
+                except Exception as exc:  # paywalls, timeouts, 403s: skip that article only
+                    print(f"Skipping {entry.link}: {exc}")
+                    continue
                 articles.append({
                     "title": entry.title,
                     "text": art.text,
