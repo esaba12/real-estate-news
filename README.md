@@ -3,7 +3,7 @@
 A Python-based tool to automate weekly commercial real estate (CRE) market updates for social media. On each run, the program:
 
 1. **Fetches** the last 7 days of CRE headlines (default: Los Angeles + national markets) from RSS feeds, filtering out articles about specific deals (sales, leases, acquisitions, etc.) to ensure the post is about general market status.
-2. **Generates** a 200–300 word market summary script in a warm, professional tone (1–2 minute spoken update) using an OpenAI ChatGPT model (default: GPT-3.5-turbo).
+2. **Generates** a 300–400 word market summary script in a warm, professional tone (2–3 minute spoken update) using an OpenAI ChatGPT model (default: GPT-3.5-turbo).
 3. **Produces** a voiceover WAV using a cloned voice via ElevenLabs TTS.
 4. **Saves** paired files with timestamps in `ready_to_post/`:
    - `market_update_<YYYYMMDD_HHMMSS>.txt` (the script)
