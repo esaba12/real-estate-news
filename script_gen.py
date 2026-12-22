@@ -14,8 +14,8 @@ client = OpenAI(api_key=OPENAI_KEY)
 # Market‐update prompt
 def make_market_update(articles: list[dict]) -> str:
     """
-    Given a list of filtered articles, returns a ~200–300 word
-    market update script (1–2 min).
+    Given a list of filtered articles, returns a ~300–400 word
+    market update script (2–3 min).
     """
     bullets = []
     for art in articles:
@@ -39,7 +39,7 @@ Do NOT mention individual transactions or deal details. Ensure that this post wi
         # gpt parameters, adjust as needed
         model="gpt-3.5-turbo",
         messages=[{"role":"user", "content": prompt}],
-        max_tokens=400,
+        max_tokens=700,  # 300-400 words is ~550 tokens; 400 cut the script off before the call-to-action
         temperature=0.7,
     )
     return resp.choices[0].message.content.strip()
