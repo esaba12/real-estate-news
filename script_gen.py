@@ -1,6 +1,7 @@
 # script_gen.py
 
 import os
+import re
 from openai import OpenAI
 from dotenv import load_dotenv
 
@@ -11,6 +12,15 @@ if not OPENAI_KEY:
 
 client = OpenAI(api_key=OPENAI_KEY)
 
+def first_sentence(text: str) -> str:
+    """First sentence of an article, without the trailing period.
+
+    Splits only where a period is followed by whitespace, so figures such as
+    "4.5%" or "$1.2B" and abbreviations without a space aren't cut in half.
+    """
+    return re.split(r"\.\s", text.strip(), maxsplit=1)[0].rstrip(".")
+
+
 # Market‐update prompt
 def make_market_update(articles: list[dict]) -> str:
     """
@@ -19,7 +29,7 @@ def make_market_update(articles: list[dict]) -> str:
     """
     bullets = []
     for art in articles:
-        first_sent = art["text"].split(".")[0]
+        first_sent = first_sentence(art["text"])
         bullets.append(f"- {art['title']}: {first_sent}.")
     bullets_text = "\n".join(bullets)
 
