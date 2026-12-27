@@ -1,6 +1,7 @@
 # news.py
 
 import datetime as dt
+import re
 import feedparser
 from newspaper import Article
 from dotenv import load_dotenv
@@ -23,6 +24,14 @@ DEAL_KEYWORDS = {
     "sale", "acquisition", "leased", "deal", "transaction",
     "funding", "closed", "brokered"
 }
+
+# Whole-word match, so "ideal" or "wholesale" doesn't trip "deal" / "sale".
+_DEAL_RE = re.compile(r"\b(?:" + "|".join(sorted(DEAL_KEYWORDS)) + r")\b")
+
+
+def is_deal_title(title: str) -> bool:
+    return bool(_DEAL_RE.search(title.lower()))
+
 
 def get_weekly_articles():
     """
@@ -47,8 +56,7 @@ def get_weekly_articles():
                 continue
             published = dt.datetime(*entry.published_parsed[:6])
             if published >= cutoff:
-                title_lower = entry.title.lower()
-                if any(kw in title_lower for kw in DEAL_KEYWORDS):
+                if is_deal_title(entry.title):
                     continue
                 art = Article(entry.link)
                 try:

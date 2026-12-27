@@ -46,6 +46,13 @@ class WeeklyArticlesTests(unittest.TestCase):
         result = self.run_with([recent, deal])
         self.assertEqual([a["title"] for a in result], ["Office vacancy rises"])
 
+    def test_deal_keywords_match_whole_words_only(self):
+        # "ideal" contains "deal" and "wholesale" contains "sale"; neither is a deal story.
+        self.assertFalse(news.is_deal_title("Ideal conditions for industrial rents"))
+        self.assertFalse(news.is_deal_title("Wholesale prices ease"))
+        self.assertTrue(news.is_deal_title("Developer announces sale of tower"))
+        self.assertTrue(news.is_deal_title("Deal closed downtown"))
+
     def test_entry_without_a_date_is_skipped(self):
         undated = SimpleNamespace(title="No date", link="https://example.com/n", published_parsed=None)
         self.assertEqual(self.run_with([undated]), [])
